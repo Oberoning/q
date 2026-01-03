@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="オレオレRefined">
+<title>俺のオレンジコート - v71.1 Refined</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+<script>
+  const ICON_SVG = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23ff9f43%22 stroke=%22%23333%22 stroke-width=%223%22/><path d=%22M50 3 C50 3 80 20 80 50 C80 80 50 97 50 97 M3 50 C3 50 20 20 50 20 C80 20 97 50 97 50 M3 50 C3 50 20 80 50 80 C80 80 97 50 97 50%22 stroke=%22white%22 stroke-width=%224%22 fill=%22none%22/></svg>`;
+  const link1 = document.createElement('link'); link1.rel = 'icon'; link1.href = ICON_SVG; document.head.appendChild(link1);
+  const link2 = document.createElement('link'); link2.rel = 'apple-touch-icon'; link2.href = ICON_SVG; document.head.appendChild(link2);
+</script>
+
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="flash-layer"></div>
+<div class="container">
+  <div class="hud-actions">
+    <button id="btn-config" class="hud-btn" onclick="ShowConfig()">⚙️</button>
+    <button id="btn-sound" class="hud-btn" onclick="Sound.toggleMute()">🔇</button>
+    <button id="btn-note" class="hud-btn" onclick="ShowSkillNote()">📖</button>
+    <button id="btn-help" class="hud-btn" onclick="ShowHelp()">?</button>
+  </div>
+
+  <div id="v-prologue" class="view" onclick="StartGame()">
+    <div class="prologue-text">
+      さあ、行こう。<br>
+      オレンジコートは遠くない。<br>
+      この一試合、この一本の先にある。<br><br>
+      迷うな、下を向くな、上を見ろ。<br>
+      コートに立つのは、<br>
+      今日、最後まで戦い抜いた俺たちだ。<br>
+      春高へ、行くぞ。<br>
+    </div>
+    <div class="p-sub">−これは、ある1人の監督の苦しくて、眩しい物語−</div>
+    <div class="p-title">俺のオレンジコート</div>
+    <div class="p-start">TAP TO START</div>
+  </div>
+
+  <div id="v-scout" class="view">
+    <div class="header">
+      <h1 style="margin:0; color:var(--text);">🌸 バレー部 入学式</h1>
+      <p style="color:#7f8c8d;">新入部員が入部を希望しています</p>
+      <div style="font-size:1rem; margin:10px 0; font-weight:bold;">現在の部員数: <span id="cnt-mem" style="color:var(--main); font-size:1.5em;">0</span>名</div>
+      <button id="btn-enlist" class="btn btn-m" onclick="CommitEnlist()">入部を承認して開始 (合計<span id="join-target">8</span>名)</button>
+    </div>
+    <div id="list-scout"></div>
+  </div>
+  
+  <div id="v-scout-select" class="view">
+    <div class="header">
+      <h1 style="margin:0; color:var(--text);">🔍 秋のスカウト活動</h1>
+      <p style="color:#7f8c8d;">有力選手を勧誘に行きます (Lv.<span id="sc-lv"></span>)</p>
+      <div style="font-size:1rem; margin:10px 0; font-weight:bold;">獲得可能枠: 残り<span id="sc-slot" style="color:var(--main); font-size:1.5em;"></span>名</div>
+      <p style="font-size:0.8rem; color:var(--lose); font-weight:bold;">※能力は推定値です。実際の能力とは異なる場合があります。</p>
+      <button class="btn btn-g" onclick="FinishScout()">スカウト活動を終了する</button>
+    </div>
+    <div id="list-scout-cand"></div>
+  </div>
+
+  <div id="v-main" class="view">
+    <div class="main-grid">
+      <div class="main-panel header">
+        <div id="txt-msg" style="color:var(--accent); font-weight:900; min-height:1.2em; font-size:1.2rem; padding-right:40px;"></div>
+
+        <details class="cal-wrap">
+          <summary class="cal-sum">
+            <span id="txt-m">4月</span>
+            <span class="cal-hint">カレンダー</span>
+          </summary>
+          <div class="cal">
+            <div style="grid-column:span 7; display:flex; justify-content:space-between; font-size:0.9rem; color:#95a5a6; font-weight:bold; margin-bottom:5px;">
+              <span>IH(5/10) 春(10/13) 新(1/10)</span>
+            </div>
+            <div id="cal-days" style="display:contents;"></div>
+          </div>
+        </details>
+
+        <div class="main-actions">
+          <div id="txt-d" style="font-size:1.5rem; font-weight:900; color:var(--text);"></div>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="ShowOrder()">オーダー</button>
+            <button class="mini-btn" onclick="PracticeM()">練習試合</button>
+            <button class="mini-btn" onclick="ShowPracticePlan()">練習指示</button>
+          </div>
+        </div>
+        <button id="btn-act" class="btn btn-g" onclick="NextDay()">3日間 指導を進める</button>
+      </div>
+
+      <div class="team-panel">
+        <div class="team-head">
+          <div>
+            <div class="team-title">チーム</div>
+            <div class="team-sub">カードは内部スクロールで閲覧</div>
+          </div>
+          <div class="team-tools">
+            <button id="btn-team-sort" class="tool-btn" type="button">並び: 学年</button>
+            <button id="btn-team-filter" class="tool-btn" type="button">表示: 全員</button>
+          </div>
+        </div>
+        <div id="list-team" class="team-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ui-match-brief" class="modal">
+    <div class="modal-content" style="max-width:500px; text-align:center;">
+      <h2 style="color:var(--accent); margin-bottom:10px;">MATCH BRIEFING</h2>
+      <div style="background:#f4f6f9; padding:15px; border-radius:12px; margin-bottom:20px; border:2px solid #ccc;">
+        <div id="brief-info" style="font-size:1.2rem; font-weight:bold;"></div>
+        <div id="brief-power" style="margin-top:10px; color:var(--lose); font-weight:900;"></div>
+      </div>
+      <p>試合開始前にスタメンと調子を確認してください。</p>
+      <button class="btn btn-m" onclick="ShowOrder()">📋 スタメン編成 (調子確認)</button>
+      <button class="btn btn-y" onclick="RealStartMatch()">🔥 試合開始 (Kick Off)</button>
+    </div>
+  </div>
+
+  <div id="ui-match">
+    <div class="m-container">
+      <div id="m-info" style="text-align:center; color:#fff; font-size:0.9rem; margin-bottom:5px; font-weight:900; text-shadow:2px 2px 0 #000;"></div>
+      <div id="m-court" class="court"></div>
+      <div class="score">
+        <span class="sc-my" id="s-my">0</span>-
+        <span class="sc-opp" id="s-opp">0</span>
+      </div>
+      <div style="text-align:center; margin-bottom:5px;">
+         <button id="btn-to" onclick="TimeOut()">✋ タイムアウト (残2)</button>
+         <button id="btn-auto" onclick="ToggleAuto()">▶ おまかせ</button>
+      </div>
+      <div id="m-state" style="text-align:center; color:#f1c40f; height:1.2em; font-size:0.9rem; font-weight:900; margin-bottom:5px; text-shadow:1px 1px 0 #000;"></div>
+      <div id="m-log" class="log"></div>
+      <div id="m-cmd" class="cmds"></div>
+      <button id="btn-force" class="btn btn-r" style="display:none;" onclick="ForceNext()">⚠ 強制進行</button>
+      <div id="m-end" style="display:none;">
+        <button id="btn-next-rd" class="btn btn-m" onclick="EndMatchUI()">次の回戦へ (1週間後)</button>
+        <button class="btn btn-g" onclick="EndMatchUI()">練習に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ui-order" class="modal">
+    <div class="modal-content" style="max-width:600px;">
+      <h3 style="text-align:center; color:var(--text); margin-top:0; font-size:1.5rem;">スタメン編成</h3>
+      <div id="ord-court" class="court-edit"></div>
+      <div style="margin-top:20px; border-top:2px dashed #ccc; padding-top:15px;">
+        <label style="color:var(--text); font-weight:900; font-size:1rem;">リベロ (守備専門)</label>
+        <select id="sel-lib"></select>
+      </div>
+      <button class="btn btn-g" onclick="CloseOrder()">決定して戻る</button>
+    </div>
+  </div>
+
+  <div id="ui-detail" class="modal" onclick="CloseDetail()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div id="detail-card"></div>
+      <button class="btn btn-m" onclick="CloseDetail()">閉じる</button>
+    </div>
+  </div>
+
+  <div id="ui-practice-plan" class="modal" onclick="ClosePracticePlan()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <h3 style="text-align:center; color:var(--text); margin-top:0; font-size:1.5rem;">練習指示</h3>
+      <div class="pp-tabs">
+        <button id="pp-tab-train" class="pp-tab active" type="button" onclick="PPSwitchTab('train')">練習</button>
+        <button id="pp-tab-pos" class="pp-tab" type="button" onclick="PPSwitchTab('pos')">ポジション</button>
+      </div>
+      <div class="pp-tools">
+        <button class="tool-btn" type="button" onclick="PPSelect('all')">全員</button>
+        <button class="tool-btn" type="button" onclick="PPSelect('starters')">スタメン</button>
+        <button class="tool-btn" type="button" onclick="PPSelect('libero')">リベロ</button>
+        <button class="tool-btn" type="button" onclick="PPSelect('none')">解除</button>
+      </div>
+      <div id="pp-status" class="pp-status"></div>
+      <div id="pp-list" class="pp-list"></div>
+      <div id="pp-menus" class="pp-menus"></div>
+      <div id="pp-pos" class="pp-pos" style="display:none;"></div>
+      <button class="btn btn-s" onclick="ClosePracticePlan()" style="margin-top:12px;">閉じる</button>
+    </div>
+  </div>
+
+  <div id="ui-help" class="modal" onclick="CloseHelp()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <h3 style="text-align:center;color:var(--text);margin-top:0;border-bottom:3px solid var(--border-color);padding-bottom:10px; font-size:1.5rem;">🏐 監督の手引き</h3>
+      
+      <div class="note-tab">
+        <button class="tab-btn active" onclick="SwitchHelpTab('basic', this)">基本</button>
+        <button class="tab-btn" onclick="SwitchHelpTab('pos', this)">ポジション</button>
+        <button class="tab-btn" onclick="SwitchHelpTab('train', this)">育成</button>
+        <button class="tab-btn" onclick="SwitchHelpTab('match', this)">試合</button>
+      </div>
+      
+      <div id="help-content" style="max-height:60vh; overflow-y:auto;">
+         </div>
+
+      <button class="btn btn-g" onclick="CloseHelp()" style="margin-top:15px;">理解した</button>
+    </div>
+  </div>
+
+  <div id="ui-config" class="modal" onclick="CloseConfig()">
+    <div class="modal-content" style="max-width:400px; text-align:center;" onclick="event.stopPropagation()">
+      <h3 style="margin-top:0;">システム設定</h3>
+      <p style="font-size:0.8rem; color:#7f8c8d;">Version 71.1 Refined Manual</p>
+      <button class="btn btn-m" onclick="CheckUpdate()">🔄 アップデートを確認</button>
+      <button class="btn btn-r" onclick="HardReset()">⚠ データ初期化 (Reset)</button>
+      <button class="btn btn-s" onclick="CloseConfig()" style="margin-top:20px;">閉じる</button>
+    </div>
+  </div>
+  
+  <div id="ui-skill-note" class="modal" onclick="CloseSkillNote()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <h3 style="text-align:center; margin-top:0;">📖 特殊能力研究ノート</h3>
+      <div class="note-tab">
+        <button class="tab-btn active" onclick="SwitchSkillTab('atk', this)">攻撃</button>
+        <button class="tab-btn" onclick="SwitchSkillTab('blk', this)">守備(ブロ)</button>
+        <button class="tab-btn" onclick="SwitchSkillTab('rec', this)">守備(レ)</button>
+        <button class="tab-btn" onclick="SwitchSkillTab('tos', this)">トス</button>
+        <button class="tab-btn" onclick="SwitchSkillTab('srv', this)">サーブ</button>
+      </div>
+      <div id="skill-list" class="sk-list"></div>
+      <button class="btn btn-s" onclick="CloseSkillNote()" style="margin-top:15px;">閉じる</button>
+    </div>
+  </div>
+
+</div>
+<script src="./game.js"></script>
+</body>
+</html>
